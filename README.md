@@ -1,0 +1,17 @@
+# Homelab
+
+Build log and documentation for my homelab: a 10-inch rack, UniFi networking, Proxmox on mini PCs, Pi-hole, a reverse proxy with a private CA, Tailscale, TrueNAS with a media stack, Nextcloud, Authentik SSO, monitoring on a rack touchscreen, and a self-hosted LLM on a Mac Studio.
+
+Started 2026-12-07. New progress lands most days; see the [build log](BUILD-LOG.md).
+
+## Contents
+
+### Hardware
+
+- [Rack Build](docs/01-hardware/rack-build.md)
+
+## Conventions
+
+- Internal names use `home.arpa` (RFC 8375), resolved by Pi-hole.
+- Values that are still being recorded from the live system are marked `TODO`.
+- No secrets are stored in this repository.
