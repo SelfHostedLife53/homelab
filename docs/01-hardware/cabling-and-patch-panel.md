@@ -36,3 +36,43 @@ Wall/room run ──> rear of keystone jack (punched down) ──> front of patc
 | 6 | Green |
 | 7 | White/Brown |
 | 8 | Brown |
+
+## Terminating a keystone jack (punch-down)
+
+1. Strip about 1.5 in of jacket. Do not nick the conductors; test-bend them, and if a conductor snaps, cut back and strip again.
+2. Cut off the rip cord and the plastic spline (Cat6).
+3. Keep twists **as close to the termination as possible**, no more than 0.5 in untwisted. Untwisting is the number-one cause of failed Cat6 tests.
+4. Lay each conductor into its slot following the jack's **B** colour code (printed on the jack).
+5. Punch down with the cutting side of the blade facing **outward**, so the tool trims the excess.
+6. Snap on the dust cap/strain relief, then clip the jack into the panel from the rear.
+7. **Test** the run with a cable tester before dressing the cable (see below).
+
+## Rear cable management
+
+- Run permanent cables along the **left rear** rail and power along the **right rear** rail, so data and power do not run in parallel for long distances.
+- Leave a **service loop** of about 1 ft behind the panel so a jack can be re-terminated without pulling a new cable.
+- Bundle with Velcro every 6–8 in. Never cinch tight: crushing Cat6 changes its impedance.
+- Respect the minimum bend radius (about 4× the cable diameter; roughly 1 in for Cat6).
+
+## Port map
+
+| Panel port | Goes to | Switch port | Cable colour | Notes |
+|---|---|---|---|---|
+| 1 | UniFi gateway LAN | TODO | Yellow | Uplink |
+| 2 | OptiPlex 7070 Tiny | TODO | Blue | VLAN trunk if VLANs are enabled (see Proxmox VE) |
+| 3 | HP ProDesk | TODO | Blue | |
+| 4 | TrueNAS | TODO | Blue | |
+| 5 | Kiosk mini PC | TODO | Grey | |
+| 6 | UniFi AP | TODO | Green | PoE |
+| 7 | Mac Studio | TODO | Blue | |
+| 8 | Spare | | | |
+
+Keep this table in sync with IP and DNS Inventory and the UniFi port names (UniFi → Devices → switch → Ports → click a port → name it).
+
+## Testing
+
+| Test | Tool | Pass |
+|---|---|---|
+| Wire map | Basic continuity tester | All 8 lights in sequence 1–8 on both units |
+| Link speed | Plug in a laptop, check `ethtool eth0` (Linux) or *Network* details (macOS) | 1000 Mb/s full duplex (or faster) |
+| Real throughput | `iperf3 -s` on one host, `iperf3 -c <host>` on another | ~940 Mbit/s on gigabit |

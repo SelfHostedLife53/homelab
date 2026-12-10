@@ -7,3 +7,4 @@ What changed in the lab and its documentation, day by day.
 | 2026-12-07 | Rack Build: what a 10-inch rack is, layout (top to bottom), tools and parts |
 | 2026-12-08 | Rack Build: assembly steps, verification checklist, troubleshooting |
 | 2026-12-09 | Cabling and Patch Panel: how it works, standards used |
+| 2026-12-10 | Cabling and Patch Panel: terminating a keystone jack (punch-down), rear cable management, port map, testing |
