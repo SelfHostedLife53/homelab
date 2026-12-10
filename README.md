@@ -8,6 +8,7 @@ Started 2026-12-07. New progress lands most days; see the [build log](BUILD-LOG.
 
 ### Hardware
 
+- [Cabling and Patch Panel](docs/01-hardware/cabling-and-patch-panel.md)
 - [Rack Build](docs/01-hardware/rack-build.md)
 
 ## Conventions
