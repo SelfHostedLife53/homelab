@@ -76,3 +76,28 @@ Keep this table in sync with IP and DNS Inventory and the UniFi port names (UniF
 | Wire map | Basic continuity tester | All 8 lights in sequence 1–8 on both units |
 | Link speed | Plug in a laptop, check `ethtool eth0` (Linux) or *Network* details (macOS) | 1000 Mb/s full duplex (or faster) |
 | Real throughput | `iperf3 -s` on one host, `iperf3 -c <host>` on another | ~940 Mbit/s on gigabit |
+
+## Troubleshooting
+
+### Tester shows lights out of order (e.g. 3 and 6 swapped)
+**Cause:** a split pair or T568A at one end and T568B at the other.
+**Fix:** re-terminate the end that does not match the jack's B colour code.
+
+### One light never comes on
+**Cause:** a conductor not fully seated in the IDC slot, or a broken conductor.
+**Fix:** re-punch that conductor. If it still fails, cut the jack off and re-terminate.
+
+### Link negotiates at 100 Mb/s instead of 1 Gb/s
+**Cause:** gigabit needs all four pairs; 100 Mb/s works on two. A bad brown or blue pair is the usual culprit.
+**Check:** `ethtool eno1 | grep -E 'Speed|Duplex'` on the Proxmox host, or the port speed in UniFi → Devices → switch → Ports.
+**Fix:** test the run, re-terminate, replace the patch cable.
+
+### Link flaps (up/down) in the UniFi logs
+**Cause:** marginal termination, a crushed cable, or a bad patch cable.
+**Fix:** swap the patch cable first (cheapest), then test the permanent link. Check the switch port's error counters in UniFi.
+
+### iperf3 shows far less than ~940 Mbit/s on gigabit
+**Cause:** duplex mismatch, too many untwisted inches at a jack, or the host's NIC (see OptiPlex 7070 Node for the Intel e1000e hang issue).
+
+## Related
+- [Rack Build](rack-build.md) · UniFi Network · Hardware Inventory
