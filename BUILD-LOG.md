@@ -10,3 +10,4 @@ What changed in the lab and its documentation, day by day.
 | 2026-12-10 | Cabling and Patch Panel: terminating a keystone jack (punch-down), rear cable management, port map, testing |
 | 2026-12-11 | Cabling and Patch Panel: troubleshooting |
 | 2026-12-12 | Power and Cooling: power path, power budget, ups plan |
+| 2026-12-13 | Power and Cooling: start-up order after a power cut, cooling and airflow |

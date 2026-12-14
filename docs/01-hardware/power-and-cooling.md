@@ -32,3 +32,33 @@ A UPS protects against short outages and, more importantly, gives the servers ti
 - Connect the UPS's USB to the machine that will run **NUT** (Network UPS Tools), ideally TrueNAS (System → Services → UPS) acting as the NUT server.
 - Other machines (Proxmox nodes) run `nut-client` and shut down when TrueNAS signals low battery.
 - Shutdown order: VMs/containers → Proxmox nodes → TrueNAS last.
+
+## Start-up order after a power cut
+
+1. Gateway and switch (network first, so DHCP is ready)
+2. TrueNAS (storage before anything that mounts it)
+3. OptiPlex 7070 Node (Pi-hole must be up before clients need DNS)
+4. ProDesk Node
+5. Kiosk, Mac Studio
+
+Set this up so it happens automatically:
+- **BIOS**: set *AC Recovery* / *After Power Loss* to **Power On** on every mini PC (Dell: BIOS → Power Management → AC Recovery → Power On; HP: Advanced → Power-On Options → After Power Loss → Power On).
+- **Proxmox**: on each guest, Options → *Start at boot* = Yes, and *Start/Shutdown order* (Pi-hole = 1, proxy = 2, everything else after). Use *Startup delay* on Pi-hole so the network is up first.
+
+## Cooling and airflow
+
+- Mini PCs pull air in the front and exhaust out the back. Never block the rear.
+- Keep at least a 1U gap above the hottest device.
+- Do not mount the touchscreen directly above a mini PC's exhaust if the rack is enclosed.
+- Target temperatures: CPU idle under 50 °C, sustained load under 85 °C; NVMe under 70 °C.
+
+### Checking temperatures
+
+```bash
+# Proxmox hosts
+apt install lm-sensors
+sensors                       # CPU package and core temps
+smartctl -a /dev/nvme0 | grep -i temp   # NVMe temperature
+```
+
+Glances shows sensor data on the Homepage Dashboard, and Uptime Kuma can alert on it via a push montior.
