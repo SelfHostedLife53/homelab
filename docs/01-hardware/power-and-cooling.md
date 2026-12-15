@@ -62,3 +62,25 @@ smartctl -a /dev/nvme0 | grep -i temp   # NVMe temperature
 ```
 
 Glances shows sensor data on the Homepage Dashboard, and Uptime Kuma can alert on it via a push monitor.
+
+## Troubleshooting
+
+### A node did not come back after a power cut
+**Cause:** BIOS *AC Recovery* is set to *Off* or *Last State*.
+**Fix:** set it to *Power On* (see above). Check Proxmox guests have *Start at boot* enabled.
+
+### Everything came back but nothing resolves names
+**Cause:** clients came up before Pi-hole and cached failures, or Pi-hole's container is not set to start at boot.
+**Fix:** start the Pi-hole container, then on clients renew DHCP or flush DNS (`sudo dscacheutil -flushcache; sudo killall -HUP mDNSResponder` on macOS, `resolvectl flush-caches` on Linux). Set Pi-hole's start order to 1. See Pi-hole.
+
+### CPU throttling / fans loud on the OptiPlex
+**Cause:** dust, a dried-out thermal paste, or a blocked exhaust.
+**Check:** `sensors`; `cat /sys/devices/system/cpu/cpu*/cpufreq/scaling_cur_freq` while under load.
+**Fix:** clean with compressed air, re-paste if the unit is old, and check the rear clearance.
+
+### PoE AP keeps rebooting
+**Cause:** switch PoE budget exceeded, or a marginal cable causing PoE renegotiation.
+**Fix:** check PoE draw in UniFi, try a different port or cable.
+
+## Related
+- [Rack Build](rack-build.md) · Hardware Inventory · Backups and Recovery
