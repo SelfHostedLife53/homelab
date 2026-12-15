@@ -61,4 +61,4 @@ sensors                       # CPU package and core temps
 smartctl -a /dev/nvme0 | grep -i temp   # NVMe temperature
 ```
 
-Glances shows sensor data on the Homepage Dashboard, and Uptime Kuma can alert on it via a push montior.
+Glances shows sensor data on the Homepage Dashboard, and Uptime Kuma can alert on it via a push monitor.
