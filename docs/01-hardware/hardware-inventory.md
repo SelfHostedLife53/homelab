@@ -49,3 +49,46 @@ Every physical device in the lab. Record serials and purchase dates here so warr
 | OS | Ubuntu |
 | Display | Rack-mounted mini touchscreen, 1280x720 |
 | Model | TODO |
+
+## Network
+
+| Device | Model | Role | Notes |
+|---|---|---|---|
+| UniFi gateway | TODO | Routing, firewall, DHCP, runs the UniFi Network app | UniFi Network |
+| UniFi switch(es) | TODO | Core switching, PoE for the AP | Record PoE budget |
+| UniFi access point | TODO | Wi-Fi | PoE-powered from a switch |
+| Keystone patch panel | 10", TODO ports | Permanent runs | [Cabling and Patch Panel](cabling-and-patch-panel.md) |
+
+## Clients on the tailnet
+
+| Device | Notes |
+|---|---|
+| MacBook Pro | Orion client |
+| iPhone | Tailscale app, local CA profile installed |
+| iPad Pro 12.9" (5th gen) | Tailscale app, local CA profile installed |
+| Linux laptop | Needs `--accept-routes` (see Tailscale) |
+
+## Rack elevation (as built)
+
+| U | Device |
+|---|---|
+| 1 | Patch panel |
+| 2 | UniFi switch |
+| 3 | Brush panel / spacer |
+| 4–5 | Touchscreen |
+| 6 | Kiosk mini PC |
+| 7 | OptiPlex 7070 Tiny |
+| 8 | HP ProDesk |
+| 9 | Vented blank |
+| 10 | PDU |
+
+Update this table if anything moves. It should always match the physical rack.
+
+## Spares and consumables
+- Spare Cat6 patch cables (0.5 ft, 1 ft)
+- Keystone jacks, cage nuts, Velcro
+- A USB stick with the current Proxmox VE ISO (see Proxmox VE)
+- A USB stick with the TrueNAS SCALE ISO
+
+## Related
+- [Rack Build](rack-build.md) · IP and DNS Inventory · [Power and Cooling](power-and-cooling.md)
