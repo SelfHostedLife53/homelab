@@ -12,3 +12,4 @@ What changed in the lab and its documentation, day by day.
 | 2026-12-12 | Power and Cooling: power path, power budget, ups plan |
 | 2026-12-13 | Power and Cooling: start-up order after a power cut, cooling and airflow |
 | 2026-12-14 | Power and Cooling: troubleshooting |
+| 2026-12-15 | Hardware Inventory: servers and compute |
