@@ -13,6 +13,10 @@ Started 2026-12-07. New progress lands most days; see the [build log](BUILD-LOG.
 - [Power and Cooling](docs/01-hardware/power-and-cooling.md)
 - [Rack Build](docs/01-hardware/rack-build.md)
 
+### Network
+
+- [UniFi Network](docs/02-network/unifi-network.md)
+
 ## Conventions
 
 - Internal names use `home.arpa` (RFC 8375), resolved by Pi-hole.

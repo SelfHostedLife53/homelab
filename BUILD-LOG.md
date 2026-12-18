@@ -14,3 +14,4 @@ What changed in the lab and its documentation, day by day.
 | 2026-12-14 | Power and Cooling: troubleshooting |
 | 2026-12-15 | Hardware Inventory: servers and compute |
 | 2026-12-16 | Hardware Inventory: network, clients on the tailnet, rack elevation (as built), spares and consumables |
+| 2026-12-17 | UniFi Network: what each piece does, how it works |
