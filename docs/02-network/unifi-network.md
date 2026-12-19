@@ -70,3 +70,36 @@ Ports → the OptiPlex's port → *Port Profile*/*Native VLAN* = Management, *Ta
 - Firmware: review release notes, then update gateway last (it drops the network briefly).
 - Check *Insights* → *Client Devices* weekly for unknown devices.
 - Download a manual backup (Settings → System → Backups) before every major change.
+
+## Troubleshooting
+
+### Device stuck in "Adopting" or shows "Adoption Failed"
+**Cause:** the device cannot reach the controller's inform URL, usually because it is on a different subnet/VLAN or has old controller details.
+**Fix:**
+1. SSH to the device (default credentials `ubnt`/`ubnt` after a factory reset).
+2. `set-inform http://<GATEWAY_IP>:8080/inform`
+3. Click *Adopt* in the UI again, then repeat `set-inform` once more if it sits at *Provisioning*.
+4. If still stuck: factory reset (hold the reset button about 10 s) and adopt again.
+
+### A device shows "Disconnected" or "Heartbeat Missed"
+**Check:** is it powered (PoE budget)? Is the uplink cable fine? Is the port profile still on the right VLAN?
+**Fix:** power-cycle the port from the controller (Ports → port → *Power Cycle* for PoE devices).
+
+### Clients get an IP but "no internet"; websites will not load by name
+**Cause:** DNS. Almost always Pi-hole is down, or the VLAN cannot reach it.
+**Check:** `nslookup google.com <PIHOLE_IP>` from the client. If that times out, Pi-hole is down or blocked. If `ping 1.1.1.1` works but names do not, it is DNS for certain.
+**Fix:** see Pi-hole. Emergency workaround: temporarily set the DHCP DNS to `1.1.1.1` and renew leases.
+
+### Some ads still get through / Pi-hole shows few queries from a client
+**Cause:** the client is using IPv6 DNS from the ISP, a hard-coded DNS (Chromecast, some smart TVs use `8.8.8.8`), or DNS-over-HTTPS in the browser.
+**Fix:** set IPv6 DNS to Pi-hole or disable IPv6 on that network; add a firewall rule (or a UniFi NAT rule) that redirects outbound port 53 to Pi-hole; turn off *Secure DNS* in the browser.
+
+### Server got a different IP after a reboot
+**Cause:** no fixed IP, or the MAC changed (a new NIC, a VM with a new MAC).
+**Fix:** set the Fixed IP again on the right client entry. For Proxmox guests, keep the MAC in the guest's network config the same when re-creating it.
+
+### New VLAN has no internet
+**Check in order:** DHCP enabled on that network? DNS set to Pi-hole? Firewall rule allows the VLAN to reach Pi-hole on 53? Pi-hole is set to answer non-local subnets (Pi-hole → Settings → DNS → *Interface settings* → *Permit all origins*, or list the subnet)?
+
+## Related
+- Pi-hole · [Cabling and Patch Panel](../01-hardware/cabling-and-patch-panel.md) · Proxmox VE · IP and DNS Inventory · Security Baseline
