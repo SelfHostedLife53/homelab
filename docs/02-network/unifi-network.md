@@ -32,3 +32,41 @@ A VLAN splits one physical network into isolated broadcast domains. Traffic betw
 
 > [!IMPORTANT]
 > Whatever the VLAN layout, **every VLAN must be allowed to reach `<PIHOLE_IP>` on port 53 (TCP and UDP)**. Blocking DNS between VLANs is the most common reason a new VLAN "has no internet".
+
+## Setup
+
+### 1. Gateway and controller
+1. Connect the gateway's WAN port to the modem/ONT, and a laptop to a LAN port.
+2. Open `https://192.168.1.1` (or use the UniFi app) and run the setup wizard. Sign in with a UI account or create a local admin.
+3. Update firmware first: *UniFi Devices* → select gateway → *Update*.
+4. Settings → System → enable **auto-backups** (weekly, keep 30).
+
+### 2. Switch and AP
+1. Connect the switch to a gateway LAN port; connect the AP to a **PoE** port on the switch.
+2. They appear in *UniFi Devices* as *Pending Adoption*. Click **Adopt**.
+3. Update firmware on each.
+4. Name every switch port to match [Cabling and Patch Panel](../01-hardware/cabling-and-patch-panel.md#port-map).
+
+### 3. Fixed IPs for servers
+For every server in IP and DNS Inventory: *Client Devices* → click the device → settings (gear) → **Fixed IP Address** → enter the address → Apply. The client keeps that address forever, even after a reboot.
+
+> [!TIP]
+> Keep fixed IPs **outside** the DHCP pool (for example servers on `.2–.99`, pool on `.100–.250`) so a fixed address is never handed to someone else.
+
+### 4. Point DHCP DNS at Pi-hole
+Settings → Networks → *Default* → DHCP → **DNS Server**: turn off *Auto*, enter `<PIHOLE_IP>` (and `<PIHOLE2_IP>` once the second Pi-hole exists). Repeat on each VLAN.
+
+Also:
+- Turn **off** UniFi *Ad Blocking* and *Content Filtering* on networks that use Pi-hole; two filters fighting makes problems hard to diagnose.
+- IPv6: if the ISP provides IPv6, either set the IPv6 DNS (RDNSS) to Pi-hole's IPv6 address, or clients will quietly use the ISP's IPv6 DNS and bypass Pi-hole.
+
+### 5. Wi-Fi
+Settings → WiFi → Create: WPA2/WPA3, a strong passphrase (stored in the password manager), map the SSID to the right network/VLAN. Use a separate SSID for IoT.
+
+### 6. VLAN trunk to Proxmox (when VLANs are enabled)
+Ports → the OptiPlex's port → *Port Profile*/*Native VLAN* = Management, *Tagged VLANs* = Allow All (or the specific server VLANs). The Proxmox bridge must be VLAN-aware; see Proxmox VE.
+
+## Maintenance
+- Firmware: review release notes, then update gateway last (it drops the network briefly).
+- Check *Insights* → *Client Devices* weekly for unknown devices.
+- Download a manual backup (Settings → System → Backups) before every major change.
