@@ -101,5 +101,8 @@ Ports → the OptiPlex's port → *Port Profile*/*Native VLAN* = Management, *Ta
 ### New VLAN has no internet
 **Check in order:** DHCP enabled on that network? DNS set to Pi-hole? Firewall rule allows the VLAN to reach Pi-hole on 53? Pi-hole is set to answer non-local subnets (Pi-hole → Settings → DNS → *Interface settings* → *Permit all origins*, or list the subnet)?
 
+### Speed is far below the ISP plan
+**Check:** the UniFi built-in speed test (gateway); if that is fine, test a wired client; if wired is fine, it is Wi-Fi (channel width, interference, AP placement).
+
 ## Related
 - Pi-hole · [Cabling and Patch Panel](../01-hardware/cabling-and-patch-panel.md) · Proxmox VE · IP and DNS Inventory · Security Baseline
