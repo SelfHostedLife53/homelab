@@ -1,0 +1,31 @@
+# Proxmox VE
+
+Proxmox Virtual Environment is the hypervisor on both mini PCs. It runs **LXC containers** (lightweight, share the host kernel) and **KVM virtual machines** (full OS with their own kernel), all managed from a web UI on port 8006.
+
+## Concepts
+
+| Term | Meaning |
+|---|---|
+| **Node** | One physical Proxmox host (the OptiPlex 7070 Node, the ProDesk Node) |
+| **LXC container (CT)** | Isolated Linux userspace sharing the host kernel. Tiny overhead; perfect for Pi-hole, NPM, Uptime Kuma. Managed with `pct`. |
+| **VM** | Full virtual machine via KVM/QEMU. Needed for non-Linux OSes, or when a guest needs its own kernel. Managed with `qm`. |
+| **Unprivileged CT** | Container root is mapped to an unprivileged UID on the host (100000+). Safer; the default. |
+| **Storage** | `local` (directory: ISOs, templates, backups) and `local-lvm` (LVM-thin: guest disks) on a default install |
+| **vmbr0** | The Linux bridge that connects guests to the physical NIC, like a virtual switch |
+| **vzdump** | The built-in backup tool |
+| **Datacenter** | Settings shared by every node (users, permissions, realms, backups, storage) |
+| **GUID** | Each guest has a numeric ID (100, 101, ...) used in every CLI command |
+
+## Install
+
+1. Download the latest Proxmox VE ISO and write it to a USB stick (`dd`, balenaEtcher or Ventoy).
+2. **BIOS first** (Dell: F2; HP: F10):
+   - Enable **Intel Virtualization Technology (VT-x)** and **VT-d**
+   - Disable **Secure Boot** if the installer will not boot (recent Proxmox versions support Secure Boot, but disabling it avoids surprises)
+   - *AC Recovery* = Power On (see [Power and Cooling](../01-hardware/power-and-cooling.md))
+   - SATA mode **AHCI** (not RAID)
+3. Boot the USB (Dell: F12; HP: F9) → *Install Proxmox VE (Graphical)*.
+4. Target disk: the NVMe; filesystem `ext4` (simple) or `ZFS RAID0` (snapshots, checksums; uses more RAM).
+5. Country/time zone `America/Los_Angeles`; root password (password manager); email for alerts.
+6. Network: management interface = the onboard NIC; **hostname as an FQDN** (for example `pve1.home.arpa`); static IP `<OPTIPLEX_IP>/24`, gateway `<GATEWAY_IP>`, DNS `<PIHOLE_IP>` (use `1.1.1.1` during the very first install if Pi-hole does not exist yet).
+7. Reboot, remove the USB, browse to `https://<OPTIPLEX_IP>:8006`, log in as `root` with realm *Linux PAM*.
