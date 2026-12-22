@@ -29,3 +29,25 @@ Proxmox Virtual Environment is the hypervisor on both mini PCs. It runs **LXC co
 5. Country/time zone `America/Los_Angeles`; root password (password manager); email for alerts.
 6. Network: management interface = the onboard NIC; **hostname as an FQDN** (for example `pve1.home.arpa`); static IP `<OPTIPLEX_IP>/24`, gateway `<GATEWAY_IP>`, DNS `<PIHOLE_IP>` (use `1.1.1.1` during the very first install if Pi-hole does not exist yet).
 7. Reboot, remove the USB, browse to `https://<OPTIPLEX_IP>:8006`, log in as `root` with realm *Linux PAM*.
+
+## Post-install
+
+### Repositories (no subscription)
+Node → **Updates → Repositories**:
+1. Select the `enterprise` repository → **Disable** (and the Ceph enterprise one).
+2. **Add** → *No-Subscription* → Add.
+3. Node → Updates → **Refresh**, then **Upgrade** (opens a shell running `apt dist-upgrade`).
+
+CLI equivalent: `apt update && apt full-upgrade -y`.
+
+### Basics
+```bash
+apt install -y vim htop iftop lm-sensors ethtool curl
+timedatectl            # confirm time zone and NTP
+```
+
+### Trust the local CA (needed for Authentik OIDC)
+```bash
+cp rootCA.crt /usr/local/share/ca-certificates/homelab-root.crt
+update-ca-certificates
+```

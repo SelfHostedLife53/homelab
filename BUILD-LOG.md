@@ -18,3 +18,4 @@ What changed in the lab and its documentation, day by day.
 | 2026-12-18 | UniFi Network: setup, maintenance |
 | 2026-12-19 | UniFi Network: troubleshooting |
 | 2026-12-20 | Proxmox VE: concepts, install |
+| 2026-12-21 | Proxmox VE: post-install |
