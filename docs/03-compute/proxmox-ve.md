@@ -51,3 +51,32 @@ timedatectl            # confirm time zone and NTP
 cp rootCA.crt /usr/local/share/ca-certificates/homelab-root.crt
 update-ca-certificates
 ```
+
+## Networking
+
+Default `/etc/network/interfaces` (simplified):
+```
+auto lo
+iface lo inet loopback
+
+iface eno1 inet manual
+
+auto vmbr0
+iface vmbr0 inet static
+    address <OPTIPLEX_IP>/24
+    gateway <GATEWAY_IP>
+    bridge-ports eno1
+    bridge-stp off
+    bridge-fd 0
+```
+
+### VLAN-aware bridge (for the planned VLANs)
+Node → System → Network → `vmbr0` → tick **VLAN aware** → Apply Configuration. This adds:
+```
+    bridge-vlan-aware yes
+    bridge-vids 2-4094
+```
+Then give a guest a VLAN by setting **VLAN Tag** on its network device (CT: Network tab; VM: Hardware → Network Device). The UniFi switch port must carry those VLANs tagged ([UniFi Network](../02-network/unifi-network.md#6-vlan-trunk-to-proxmox-when-vlans-are-enabled)).
+
+> [!CAUTION]
+> Network changes can lock you out. Make them from the **local console** (keyboard + monitor) or have a way back in. Proxmox applies network changes live with `ifreload -a`; a typo can drop the host off the network.
