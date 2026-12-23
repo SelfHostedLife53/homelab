@@ -80,3 +80,47 @@ Then give a guest a VLAN by setting **VLAN Tag** on its network device (CT: Netw
 
 > [!CAUTION]
 > Network changes can lock you out. Make them from the **local console** (keyboard + monitor) or have a way back in. Proxmox applies network changes live with `ifreload -a`; a typo can drop the host off the network.
+
+## Creating guests
+
+### LXC container (most services)
+```bash
+pveam update
+pveam available --section system | grep -E 'debian|ubuntu'
+TPL=$(pveam available --section system | awk '/debian-12-standard/ {print $2}' | tail -1)
+pveam download local "$TPL"
+
+pct create <id> "local:vztmpl/$TPL" \
+  --hostname <name> --cores 1 --memory 1024 --swap 512 \
+  --rootfs local-lvm:8 \
+  --net0 name=eth0,bridge=vmbr0,ip=<ip>/24,gw=<GATEWAY_IP> \
+  --nameserver <PIHOLE_IP> --unprivileged 1 --features nesting=1 \
+  --onboot 1
+pct start <id>
+pct enter <id>
+```
+`nesting=1` is required for Docker inside an LXC and for systemd in newer distros.
+
+### VM
+GUI → *Create VM*: upload the ISO to `local`, CPU type **host** (best performance, exposes AVX etc.), VirtIO SCSI single + `discard=on` + `iothread=1`, VirtIO network, install `qemu-guest-agent` inside the VM, and tick *QEMU Guest Agent* under Options.
+
+### Common commands
+| Task | LXC | VM |
+|---|---|---|
+| List | `pct list` | `qm list` |
+| Start / stop | `pct start <id>` / `pct shutdown <id>` | `qm start <id>` / `qm shutdown <id>` |
+| Shell / console | `pct enter <id>` | `qm terminal <id>` (serial) or noVNC |
+| Config file | `/etc/pve/lxc/<id>.conf` | `/etc/pve/qemu-server/<id>.conf` |
+| Resize disk | `pct resize <id> rootfs +4G` | `qm resize <id> scsi0 +10G` |
+| Unlock | `pct unlock <id>` | `qm unlock <id>` |
+| Snapshot | `pct snapshot <id> pre-upgrade` | `qm snapshot <id> pre-upgrade` |
+
+## Storage
+
+```bash
+pvesm status              # all storages, usage
+lvs                       # LVM-thin usage (Data% and Meta%)
+df -h
+```
+- Add the TrueNAS NFS share for backups: Datacenter → Storage → Add → **NFS** → server `192.168.1.88`, export path, content *VZDump backup file*. See Backups and Recovery.
+- Keep `local-lvm` below about 80% full. An LVM-thin pool that hits 100% can corrupt every guest on it.
