@@ -124,3 +124,24 @@ df -h
 ```
 - Add the TrueNAS NFS share for backups: Datacenter → Storage → Add → **NFS** → server `192.168.1.88`, export path, content *VZDump backup file*. See Backups and Recovery.
 - Keep `local-lvm` below about 80% full. An LVM-thin pool that hits 100% can corrupt every guest on it.
+
+## Two nodes: cluster or not?
+
+With only two nodes a Proxmox cluster has a **quorum problem**: if one node is off, the other loses quorum (needs > 50% of votes) and refuses to start guests or change configs.
+
+- **Not clustered** (simplest): manage each node at its own URL. Recommended unless you need live migration.
+- **Clustered**: add a **QDevice** (a tiny third vote, for example on a Raspberry Pi or the kiosk PC) with `pvecm qdevice setup <ip>`. Emergency only: `pvecm expected 1` on the surviving node.
+
+## Access control
+- Keep `root@pam` for admin work, protected with a strong password and TOTP (Datacenter → Permissions → Two Factor).
+- SSO via Authentik gives **read-only** access: the Authentik group maps to the Proxmox role **PVEAuditor** on path `/`.
+- API token for the Homepage Dashboard widget: Datacenter → Permissions → API Tokens → user `homepage@pve`, privilege separation on, role PVEAuditor on `/`.
+
+## Maintenance
+| Task | How | When |
+|---|---|---|
+| Updates | Node → Updates → Refresh → Upgrade; reboot if a new kernel was installed | Monthly |
+| Backups | Datacenter → Backup jobs (see Backups and Recovery) | Nightly |
+| Check disks | `smartctl -a /dev/nvme0` | Monthly |
+| Check thin pool | `lvs` | Monthly |
+| Clean old kernels | `apt autoremove --purge` | After kernel upgrades |
