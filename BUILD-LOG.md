@@ -22,3 +22,4 @@ What changed in the lab and its documentation, day by day.
 | 2026-12-22 | Proxmox VE: networking |
 | 2026-12-23 | Proxmox VE: creating guests, storage |
 | 2026-12-24 | Proxmox VE: two nodes: cluster or not?, access control, maintenance |
+| 2026-12-25 | Proxmox VE: troubleshooting |

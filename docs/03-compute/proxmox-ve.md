@@ -145,3 +145,59 @@ With only two nodes a Proxmox cluster has a **quorum problem**: if one node is o
 | Check disks | `smartctl -a /dev/nvme0` | Monthly |
 | Check thin pool | `lvs` | Monthly |
 | Clean old kernels | `apt autoremove --purge` | After kernel upgrades |
+
+## Troubleshooting
+
+### `TASK ERROR: command 'apt-get update' failed: exit code 100` / `401 Unauthorized` from enterprise.proxmox.com
+**Cause:** the enterprise repository is enabled without a subscription.
+**Fix:** disable it and add *No-Subscription* (see Post-install).
+
+### "You do not have a valid subscription for this server" pop-up
+Informational only on the no-subscription repo. Click OK.
+
+### Web UI (`:8006`) does not load
+**Check, from the console:**
+```bash
+systemctl status pveproxy pvedaemon pve-cluster
+ss -tlpn | grep 8006
+ip -br addr
+```
+**Common causes and fixes:**
+- IP changed: `/etc/network/interfaces` and `/etc/hosts` must both have the current IP. Fix both, then `systemctl restart pve-cluster pveproxy`.
+- `pve-cluster` fails with `Unable to resolve node name`: the hostname in `/etc/hosts` does not map to the node's IP. Fix `/etc/hosts` (`<OPTIPLEX_IP> pve1.home.arpa pve1`).
+- Certificate problem after a hostname change: `pvecm updatecerts --force && systemctl restart pveproxy`.
+
+### `kvm: failed to initialize kvm: No such file or directory` / `KVM virtualisation configured, but not available`
+**Cause:** VT-x is disabled in the BIOS.
+**Fix:** enable Intel Virtualization Technology and VT-d in BIOS. Check: `grep -c vmx /proc/cpuinfo` should be > 0.
+
+### `TASK ERROR: can't lock file '/var/lock/qemu-server/lock-<id>.conf' - got timeout` / `VM is locked (backup)`
+**Cause:** a backup or migration was interrupted and left a lock.
+**Fix:** make sure no backup is still running (`ps aux | grep vzdump`), then `qm unlock <id>` or `pct unlock <id>`.
+
+### Container will not start: `startup for container '<id>' failed`
+**Check:** `pct start <id> --debug` (prints the real error), or `journalctl -xe`.
+**Common causes:** storage full (`pvesm status`), a bad mount point, nesting needed (`pct set <id> --features nesting=1`).
+
+### Docker inside an LXC: `permission denied` / `failed to create shim task`
+**Fix:** `pct set <id> --features nesting=1,keyctl=1` and restart the container.
+
+### `Cluster not ready - no quorum? (500)`
+**Cause:** two-node cluster with one node down.
+**Fix (temporary):** `pvecm expected 1` on the remaining node. Permanent: add a QDevice or remove the cluster.
+
+### Guests cannot reach the network after enabling VLAN-aware
+**Cause:** the guest has a VLAN tag that the switch port does not carry, or the switch port's native VLAN changed.
+**Fix:** check the guest's VLAN tag and the UniFi port profile; test with the tag removed.
+
+### Thin pool full: `WARNING: Thin pool pve/data is full` / guests freeze with I/O errors
+**Fix:** free space immediately (delete old snapshots: `lvs` then `pct delsnapshot`/`qm delsnapshot`), move backups off `local`, enable `discard` so guests return freed blocks; run `pct fstrim <id>` on containers.
+
+### Host shows high IO delay
+**Check:** `iotop`, `iostat -x 2`. Usually backups running, swap thrashing (`free -h`) or a failing disk (`smartctl -a`).
+
+### Network drops under load on the OptiPlex
+See OptiPlex 7070 Node (Intel e1000e "Hardware Unit Hang").
+
+## Related
+- OptiPlex 7070 Node · ProDesk Node · Backups and Recovery · Authentik · Tailscale · Glances
