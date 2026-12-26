@@ -19,6 +19,7 @@ Started 2026-12-07. New progress lands most days; see the [build log](BUILD-LOG.
 
 ### Compute
 
+- [OptiPlex 7070 Node](docs/03-compute/optiplex-7070-node.md)
 - [Proxmox VE](docs/03-compute/proxmox-ve.md)
 
 ## Conventions

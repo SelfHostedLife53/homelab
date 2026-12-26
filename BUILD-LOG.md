@@ -23,3 +23,4 @@ What changed in the lab and its documentation, day by day.
 | 2026-12-23 | Proxmox VE: creating guests, storage |
 | 2026-12-24 | Proxmox VE: two nodes: cluster or not?, access control, maintenance |
 | 2026-12-25 | Proxmox VE: troubleshooting |
+| 2026-12-26 | OptiPlex 7070 Node: guests, role in the lab, setup summary, planned upgrades |
