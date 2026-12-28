@@ -37,3 +37,39 @@ The Dell OptiPlex 7070 Tiny is the **network-services host**: almost everything 
 ## Planned upgrades
 - 2.5" SATA SSD in the free bay for logs/metrics (Loki/Prometheus) so they do not wear the boot NVMe.
 - Second Pi-hole on the ProDesk Node for DNS redundancy.
+
+## Troubleshooting
+
+### Network drops under load; log shows `e1000e ... Detected Hardware Unit Hang`
+**Cause:** a long-known issue with the Intel I219 NIC and the `e1000e` driver when TCP/generic segmentation offload is on. Common on OptiPlex and ProDesk mini PCs running Proxmox. Big transfers (backups, Jellyfin streams) trigger it.
+**Check:**
+```bash
+journalctl -k | grep -i "hardware unit hang"
+ethtool -k eno1 | grep -E 'tcp-segmentation-offload|generic-segmentation-offload'
+```
+**Fix:** turn off the offloads and make it permanent:
+```bash
+ethtool -K eno1 tso off gso off
+```
+Add to `/etc/network/interfaces` under `iface eno1 inet manual`:
+```
+    post-up /sbin/ethtool -K eno1 tso off gso off
+```
+Then `ifreload -a`. Replace `eno1` with the real interface name (`ip -br link`).
+
+### Node is slow / fans constantly high
+**Check:** `htop` (which guest?), `sensors`, Proxmox *Summary* graphs.
+**Fix:** cap a runaway guest's CPU (`pct set <id> --cpulimit 1`), clean the cooler, see [Power and Cooling](../01-hardware/power-and-cooling.md#troubleshooting).
+
+### After a reboot, clients cannot resolve names for a minute
+**Cause:** Pi-hole (start order 1) is still booting.
+**Fix:** expected briefly. If it is longer, check `pct status 101` and Pi-hole.
+
+### Disk SMART warnings
+```bash
+smartctl -a /dev/nvme0 | grep -E 'Percentage Used|Media and Data Integrity Errors|Critical Warning'
+```
+`Percentage Used` near 100 or any media errors: plan a replacement and make sure backups are current.
+
+## Related
+- [Proxmox VE](proxmox-ve.md) · ProDesk Node · [Hardware Inventory](../01-hardware/hardware-inventory.md) · IP and DNS Inventory
