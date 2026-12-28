@@ -15,6 +15,7 @@ Started 2026-12-07. New progress lands most days; see the [build log](BUILD-LOG.
 
 ### Network
 
+- [Pi-hole](docs/02-network/pi-hole.md)
 - [UniFi Network](docs/02-network/unifi-network.md)
 
 ### Compute

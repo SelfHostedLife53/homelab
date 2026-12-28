@@ -25,3 +25,4 @@ What changed in the lab and its documentation, day by day.
 | 2026-12-25 | Proxmox VE: troubleshooting |
 | 2026-12-26 | OptiPlex 7070 Node: guests, role in the lab, setup summary, planned upgrades |
 | 2026-12-27 | OptiPlex 7070 Node: troubleshooting |
+| 2026-12-28 | Pi-hole: what it does, how it works, where it runs |
