@@ -67,4 +67,4 @@ Settings → DNS → *Interface settings*:
 - Choose **Permit all origins** only if VLANs or other subnets query it directly **and** port 53 is not reachable from the internet (it is not; the UniFi gateway does not forward it).
 
 ### 6. Point the network at it
-In UniFi, set the DHCP DNS server to `<PIHOLE_IP>` only (see [UniFi Network](unifi_network.md#4-point-dhcp-dns-at-pi-hole)). Renew leases on clients, or wait for them to renew.
+In UniFi, set the DHCP DNS server to `<PIHOLE_IP>` only (see [UniFi Network](unifi-network.md#4-point-dhcp-dns-at-pi-hole)). Renew leases on clients, or wait for them to renew.
