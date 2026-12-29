@@ -25,3 +25,46 @@ Client ──DNS query──> Pi-hole (FTL engine, built on dnsmasq)
 
 ## Where it runs
 Unprivileged Debian LXC on the [OptiPlex 7070 Node](../03-compute/optiplex-7070-node.md): 1 vCPU, 512 MB–1 GB RAM, 4–8 GB disk. Start order **1** with a short startup delay so it is the first guest up.
+
+## Setup
+
+### 1. Create the container (Proxmox shell on the OptiPlex)
+```bash
+pveam update
+TPL=$(pveam available --section system | awk '/debian-12-standard/ {print $2}' | tail -1)
+pveam download local "$TPL"
+
+pct create 101 "local:vztmpl/$TPL" \
+  --hostname pihole --cores 1 --memory 1024 --swap 512 \
+  --rootfs local-lvm:8 \
+  --net0 name=eth0,bridge=vmbr0,ip=<PIHOLE_IP>/24,gw=<GATEWAY_IP> \
+  --nameserver 1.1.1.1 --unprivileged 1 --features nesting=1 \
+  --onboot 1 --startup order=1,up=30
+pct start 101
+pct enter 101
+```
+> The container uses `1.1.1.1` for its **own** lookups so Pi-hole never depends on itself to install or update.
+
+### 2. Install Pi-hole
+```bash
+apt update && apt full-upgrade -y && apt install -y curl
+curl -sSL https://install.pi-hole.net | bash
+```
+Installer choices: interface `eth0`, any upstream (changed later), install the web interface, log queries, privacy level 0 (show everything).
+
+### 3. Set the admin password
+```bash
+pihole setpassword
+```
+Store it in the password manager.
+
+### 4. Upstream DNS
+Settings → DNS → choose upstreams (for example Quad9 `9.9.9.9` and Cloudflare `1.1.1.1`), or run Unbound locally for fully recursive resolution (see *Optional: Unbound* below).
+
+### 5. Let other subnets and the tailnet use it
+Settings → DNS → *Interface settings*:
+- **Allow only local requests** works when every client is on `192.168.1.0/24`. Tailscale subnet-routed queries arrive with the subnet router's LAN IP (source NAT is on by default), so they count as local.
+- Choose **Permit all origins** only if VLANs or other subnets query it directly **and** port 53 is not reachable from the internet (it is not; the UniFi gateway does not forward it).
+
+### 6. Point the network at it
+In UniFi, set the DHCP DNS server to `<PIHOLE_IP>` only (see [UniFi Network](unifi_network.md#4-point-dhcp-dns-at-pi-hole)). Renew leases on clients, or wait for them to renew.
