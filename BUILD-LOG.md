@@ -27,3 +27,4 @@ What changed in the lab and its documentation, day by day.
 | 2026-12-27 | OptiPlex 7070 Node: troubleshooting |
 | 2026-12-28 | Pi-hole: what it does, how it works, where it runs |
 | 2026-12-29 | Pi-hole: setup |
+| 2026-12-30 | Pi-hole: setup (cont.), high availability (recommended), maintenance |

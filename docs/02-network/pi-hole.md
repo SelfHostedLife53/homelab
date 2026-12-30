@@ -68,3 +68,37 @@ Settings → DNS → *Interface settings*:
 
 ### 6. Point the network at it
 In UniFi, set the DHCP DNS server to `<PIHOLE_IP>` only (see [UniFi Network](unifi-network.md#4-point-dhcp-dns-at-pi-hole)). Renew leases on clients, or wait for them to renew.
+
+### 7. Local DNS for home.arpa
+See Local DNS for the wildcard and the direct records.
+
+### 8. Blocklists
+Adlists → add lists (start conservative: the default StevenBlack list plus one or two more). Then:
+```bash
+pihole -g      # rebuild gravity
+```
+
+### Optional: Unbound (recursive resolver)
+Unbound resolves names by walking from the root servers itself instead of trusting Google/Cloudflare/Quad9.
+```bash
+apt install -y unbound
+# /etc/unbound/unbound.conf.d/pi-hole.conf: listen on 127.0.0.1 port 5335 (see docs.pi-hole.net/guides/dns/unbound)
+systemctl restart unbound
+dig pi-hole.net @127.0.0.1 -p 5335      # should return an A record
+```
+Then set Pi-hole's only upstream to `127.0.0.1#5335`.
+
+## High availability (recommended)
+Pi-hole is a single point of failure: if it stops, every device on the network loses name resolution.
+1. Run a second Pi-hole on **different hardware** (the ProDesk Node) at `<PIHOLE2_IP>`.
+2. Keep them in sync with **nebula-sync** (works with Pi-hole v6's API) running as a small container on either node.
+3. Hand out both addresses in UniFi DHCP.
+
+## Maintenance
+| Task | Command | When |
+|---|---|---|
+| Update Pi-hole | `pihole -up` | Monthly, after reading release notes |
+| Update the OS | `apt update && apt full-upgrade` | Monthly |
+| Update gravity | `pihole -g` (also runs weekly automatically) | Weekly |
+| Backup config | Settings → Teleporter → Export | Before every change, and monthly |
+| Status | `pihole status` | Any time |
