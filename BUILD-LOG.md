@@ -28,3 +28,4 @@ What changed in the lab and its documentation, day by day.
 | 2026-12-28 | Pi-hole: what it does, how it works, where it runs |
 | 2026-12-29 | Pi-hole: setup |
 | 2026-12-30 | Pi-hole: setup (cont.), high availability (recommended), maintenance |
+| 2026-12-31 | Pi-hole: "DNS resolution is currently unavailable" / no devices can browse (+5 more) |

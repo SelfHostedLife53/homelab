@@ -102,3 +102,47 @@ Pi-hole is a single point of failure: if it stops, every device on the network l
 | Update gravity | `pihole -g` (also runs weekly automatically) | Weekly |
 | Backup config | Settings → Teleporter → Export | Before every change, and monthly |
 | Status | `pihole status` | Any time |
+
+## Troubleshooting
+
+### "DNS resolution is currently unavailable" / no devices can browse
+**Cause:** FTL stopped or crashed.
+**Check:**
+```bash
+pct enter 101
+pihole status
+systemctl status pihole-FTL
+journalctl -u pihole-FTL -n 50
+tail -n 50 /var/log/pihole/FTL.log
+```
+**Fix:** `systemctl restart pihole-FTL`. If it will not start, the log line just before the failure names the cause (port in use, bad config value, corrupt database).
+
+### `failed to create listening socket for port 53: Address already in use`
+**Cause:** another DNS service holds port 53; on Ubuntu-based containers this is `systemd-resolved`'s stub listener.
+**Check:** `ss -tulpn | grep ':53 '`
+**Fix:**
+```bash
+sed -i 's/#\?DNSStubListener=.*/DNSStubListener=no/' /etc/systemd/resolved.conf
+systemctl restart systemd-resolved
+systemctl restart pihole-FTL
+```
+
+### Clients cannot resolve `*.home.arpa` but internet names work
+**Cause:** the wildcard dnsmasq line or local records are missing, or the client is not using Pi-hole.
+**Check:** `nslookup cloud.home.arpa <PIHOLE_IP>`. If that answers but the client fails, the client is using another DNS (check its DNS settings or IPv6).
+**Fix:** see Local DNS.
+
+### `Client 192.168.1.x has been rate-limited (current config allows up to 1000 queries in 60 seconds)`
+**Cause:** one client sends huge numbers of queries: often the UniFi gateway itself (if any clients still use it as DNS), a misbehaving IoT device, or the Tailscale subnet router (all remote queries look like one client).
+**Fix:** find the client in the Query Log. For legitimate forwarders raise the limit:
+```bash
+pihole-FTL --config dns.rateLimit.count 5000
+```
+or set it in Settings → All settings → `dns.rateLimit`.
+
+### A site is broken because something it needs is blocked
+**Check:** Query Log → filter by the client → look for red (blocked) entries at the time of the failure.
+**Fix:** click *Allow* on the domain (adds it to the allowlist). Keep a short note in the domain's comment field of why it was allowed.
+
+### Ads still appear on some devices
+See [UniFi Network](unifi-network.md#troubleshooting) (*Some ads still get through*). Also note: YouTube and some streaming ads are served from the same domains as the content and cannot be blocked by DNS.
