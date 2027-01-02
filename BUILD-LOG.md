@@ -29,3 +29,4 @@ What changed in the lab and its documentation, day by day.
 | 2026-12-29 | Pi-hole: setup |
 | 2026-12-30 | Pi-hole: setup (cont.), high availability (recommended), maintenance |
 | 2026-12-31 | Pi-hole: "DNS resolution is currently unavailable" / no devices can browse (+5 more) |
+| 2027-01-01 | Pi-hole: Web UI shows "Login failed" / forgot password, Web UI unreachable but DNS still works (+3 more) |

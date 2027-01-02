@@ -146,3 +146,28 @@ or set it in Settings → All settings → `dns.rateLimit`.
 
 ### Ads still appear on some devices
 See [UniFi Network](unifi-network.md#troubleshooting) (*Some ads still get through*). Also note: YouTube and some streaming ads are served from the same domains as the content and cannot be blocked by DNS.
+
+### Web UI shows "Login failed" / forgot password
+```bash
+pct enter 101
+pihole setpassword
+```
+
+### Web UI unreachable but DNS still works
+**Check:** `ss -tlpn | grep -E ':80 |:443 '`; v6 serves the UI from FTL, so check `webserver.port` in `/etc/pihole/pihole.toml`.
+**Fix:** `systemctl restart pihole-FTL`. If you moved the UI port to free 80 for something else, use that port.
+
+### Gravity update fails: `Unable to fetch` or `Connection timed out`
+**Cause:** the container cannot resolve or reach the list URLs (check the container's own nameserver; it should be `1.1.1.1`, not itself).
+**Fix:** `cat /etc/resolv.conf` inside the container; `pct set 101 --nameserver 1.1.1.1` from the host.
+
+### Everything broke right after an update
+**Fix:** check `pihole -v` and the release notes. Restore the previous config from a Teleporter export, or roll back the container from its Proxmox backup (see Backups and Recovery).
+
+### Debug report for support
+```bash
+pihole -d      # generates a debug log and offers to upload a token for the Pi-hole forum
+```
+
+## Related
+- Local DNS · [UniFi Network](unifi-network.md) · Tailscale · Nginx Proxy Manager · Uptime Kuma · IP and DNS Inventory
